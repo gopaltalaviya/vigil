@@ -38,7 +38,7 @@ recorded anchor (batch 28 has no anchor served by the chain) and 2 attestations,
 | Requirement                 | What Vigil does                                                                                                                                                                                                         | Evidence                                                                                                                                                                                                            |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ML-DSA-signed batches       | Every final batch of `vigil-1` but batch 28 is anchored with the creator's ML-DSA-87 signature (no anchor on chain commits batch 28's root); base-chain transactions are hybrid-signed                                  | Batch 0: `B15BF4B9BACA1DE7ED0E290C8BD9D409AF11A8207D38FD5481066C047092E70E`; anchor on layer `vigil-1` with a 4,627-byte signature                                                                                  |
-| Withdrawal                  | Withdrawals are paid from the deposit pool with a Merkle proof once the batch is final; 8 of 9 are paid                                                                                                                 | Claim of 0.5 QOR: `511A29444A436A13956E9A40D8199B40803EE79197C102A7FD6FBF7967833BE6`; claim of 0.3 QOR: `EF08E2F0A81C1DC9A8A35770577DFFB2CAF958C3EF80EA5047177CDD5FEE8617`                                          |
+| Withdrawal                  | Withdrawals are paid from the deposit pool with a Merkle proof once the batch is final; 8 of 9 paid (`pnpm metrics`, 2026-11-27)                                                                                        | Claim of 0.5 QOR: `511A29444A436A13956E9A40D8199B40803EE79197C102A7FD6FBF7967833BE6`; claim of 0.3 QOR: `EF08E2F0A81C1DC9A8A35770577DFFB2CAF958C3EF80EA5047177CDD5FEE8617`                                          |
 | Verified settlement receipt | The RDK's `buildSettlementReceipt` and `verifySettlementReceipt` (chain mode, six checks, `valid: true`): `pnpm receipt:verify`. `VigilReceipts` also verifies each anchor on chain with `pqcKeyStatus` and `pqcVerify` | Batch 0 receipt: `0xa4e7838ccc9e11bb03d7650a53579aa99e34f3c7a67177b322f6dfe0cc7b1855`                                                                                                                               |
 | Watchtower                  | Re-executes every batch from a verified inbox copy; challenges a wrong one with a re-execution fraud proof                                                                                                              | Forged batch 18: `E6993DBCAE77E735D138E03748A09321899525BAF24C464BEE360C2A9C02BDB4`; Vigil's challenge 5 s later, fraud upheld and bond slashed: `349C8DF05F888E2AEB8826101F49FD8960EB3662A47530B37C71307206822330` |
 | ML-KEM data protection      | Private memos sealed with ML-KEM-1024 to the recipient's registered key, bound to the transfer                                                                                                                          | ML-KEM key registration transaction: `9409BE3284B456530AE1EDBA7622D04AB1D6B12A6D7C28835FE6000D36FD4CBC`; memo: `1D39B55A28FDD65478B4769200156D5785449DA02B33C751D0A067E125BCA674`                                   |
@@ -62,8 +62,8 @@ encodings. Vigil Watchtower adds:
 - A batcher that refuses to submit a batch it would judge invalid.
 - On-chain verification of settlement anchors (`VigilReceipts`).
 - Private memos bound to transfers.
-- A monitor of QoreChain itself, which found mainnet's block time at 4.78 s against a documented
-  3.1 s.
+- A monitor of QoreChain itself, which measures mainnet's block time at 4.78 s over 1,000 blocks
+  against a documented 3.1 s (still 4.78 s on 30 November 2026).
 - A web app and operator console, with Sign In With QoreChain (ML-DSA-87 checked against the
   registered key).
 - A read-only audit of the other `qledger-v1` rollups on the network. It independently reproduces
@@ -81,7 +81,7 @@ encodings. Vigil Watchtower adds:
 
 ## Quality
 
-- 248 TypeScript tests, 28 contract tests (19 unit, 4 fuzz, 5 invariant) and 24 tests of the
+- 252 TypeScript tests, 28 contract tests (17 unit, 6 fuzz, 5 invariant) and 24 tests of the
   SettlementGate example and its version 2 (3 invariant, fuzzing; 5 against the real
   `VigilReceipts` on a testnet fork),
   including a golden test that replays a live rollup's public data and reproduces the state roots

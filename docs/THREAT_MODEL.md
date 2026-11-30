@@ -196,7 +196,7 @@ There is no hardware key support and no key rotation procedure yet.
 - The monitor detects a halt, measures block time against the documented value and records any
   change to upgrade plans, proposals, disabled message types, precompiles and module parameters.
   Tests: `packages/monitor/test/monitor.test.ts`. First live finding: mainnet block time of
-  4.78 s against a documented 3.1 s.
+  4.78 s over 1,000 blocks against a documented 3.1 s (still 4.78 s on 30 November 2026).
 - Services back off and resume by themselves after a halt or an unreachable endpoint.
   Tests: "service loop", "HttpClient".
 

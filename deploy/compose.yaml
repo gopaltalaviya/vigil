@@ -47,6 +47,9 @@ x-alert-env: &alert-env
   TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
   TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
 
+# The health checks below use the default ports: watchtower 8081, batcher 8082, api 8080 and
+# console 8090. If .env changes WATCHTOWER_HEALTH_PORT, BATCHER_HEALTH_PORT, API_PORT or
+# CONSOLE_PORT, change the matching test (and published port) here too.
 x-healthcheck: &healthcheck
   interval: 30s
   timeout: 5s

@@ -94,20 +94,20 @@ Watchtower fills that gap, and adds the pieces an operator needs around it.
 
 ## Components
 
-| Component                 | What it does                                                                                                                  | Status  |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `packages/core`           | Resilient chain access, verified inbox archive, ledger replay and snapshots, storage                                          | Working |
-| `packages/watchtower`     | Re-executes each batch, compares every commitment, raises alerts, and challenges fraud with a re-execution proof              | Working |
-| `packages/batcher`        | Bonded submitter: plans a batch, re-checks it against its own archive, signs and submits it                                   | Working |
-| `packages/wallet`         | `vigil` command line: encrypted L2 keys, deposit, transfer, withdraw, claim                                                   | Working |
-| `contracts/VigilReceipts` | Verifies a settlement receipt's ML-DSA-87 signature on chain through the `pqcVerify` precompile                               | Working |
-| `packages/receipts`       | Reads a batch's settlement anchor from the base chain and records it through the contract                                     | Working |
-| `packages/memo`           | Confidential memos sealed with ML-KEM-1024 to the recipient's registered key and bound to an L2 transfer                      | Working |
-| `packages/monitor`        | Base-chain monitor for testnet and mainnet: halts, block-time drift, upgrades, proposals, setting and feature-flag changes    | Working |
-| `packages/api`            | Read-only JSON API and Prometheus metrics over the local database                                                             | Working |
-| `packages/console`        | Operator console: the web app's wallet actions behind a password                                                              | Working |
-| `packages/mcp`            | MCP server (`pnpm mcp`): QoreChain's 14 read-only tools plus four Vigil tools for rollup status, batches, accounts and audits | Working |
-| `apps/web`                | Web app: overview, wallet, batch explorer, account lookup, base-chain monitor, alerts                                         | Working |
+| Component                         | What it does                                                                                                                             | Status  |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `packages/core`                   | Resilient chain access, verified inbox archive, ledger replay and snapshots, storage                                                     | Working |
+| `packages/watchtower`             | Re-executes each batch, compares every commitment, raises alerts, and challenges fraud with a re-execution proof                         | Working |
+| `packages/batcher`                | Bonded submitter: plans a batch, re-checks it against its own archive, signs and submits it                                              | Working |
+| `packages/wallet`                 | `vigil` command line: encrypted L2 keys, deposit, transfer, withdraw, claim                                                              | Working |
+| `contracts/src/VigilReceipts.sol` | Verifies a settlement receipt's ML-DSA-87 signature on chain through the `pqcVerify` precompile                                          | Working |
+| `packages/receipts`               | Reads a batch's settlement anchor from the base chain and records it through the contract                                                | Working |
+| `packages/memo`                   | Confidential memos sealed with ML-KEM-1024 to the recipient's registered key and bound to an L2 transfer                                 | Working |
+| `packages/monitor`                | Base-chain monitor for testnet and mainnet: halts, block-time drift, upgrades, proposals, setting and feature-flag changes               | Working |
+| `packages/api`                    | Read-only JSON API and Prometheus metrics over the local database                                                                        | Working |
+| `packages/console`                | Operator console: the web app's wallet actions behind a password                                                                         | Working |
+| `packages/mcp`                    | MCP server (`pnpm mcp`): QoreChain's 14 read-only tools plus four Vigil tools for rollup status, batches, accounts and audits            | Working |
+| `apps/web`                        | Web app: Home, Proof, Rollups, Learn and Docs, plus the dashboard, wallet, batch explorer, account lookup, base-chain monitor and alerts | Working |
 
 ## How the watchtower decides
 

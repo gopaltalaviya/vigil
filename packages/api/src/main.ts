@@ -14,8 +14,11 @@ import { createApiServer } from "./server.js";
 const config = loadConfig();
 const log = createLogger({ service: "api", level: config.logLevel });
 const port = envInt("API_PORT", 8080, { min: 1, max: 65_535 });
+// WEB_APP_DIR, as for the console; STATUS_PAGE_DIR is the older name, still honoured.
 const staticDir =
-  process.env.STATUS_PAGE_DIR ?? fileURLToPath(new URL("../../../apps/web", import.meta.url));
+  process.env.WEB_APP_DIR ??
+  process.env.STATUS_PAGE_DIR ??
+  fileURLToPath(new URL("../../../apps/web", import.meta.url));
 const receiptsContract = process.env.VIGIL_RECEIPTS_ADDRESS?.trim();
 
 const store = Store.open(join(config.dataDir, "vigil.sqlite"));
