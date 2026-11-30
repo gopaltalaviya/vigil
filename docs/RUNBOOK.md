@@ -16,7 +16,7 @@ Requirements: a Linux host with Docker and the Compose plugin, and a funded test
    ```
    `api`, `batcher` and `watchtower` should report `healthy` within a minute.
 3. To publish the status page with TLS, point a DNS name at the host, set `VIGIL_DOMAIN` in the
-   shell or in `deploy/.env`, and add the public profile:
+   shell or in `.env`, and add the public profile:
    ```sh
    VIGIL_DOMAIN=status.example.org docker compose --env-file .env -f deploy/compose.yaml --profile public up -d
    ```

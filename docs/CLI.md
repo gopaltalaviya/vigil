@@ -33,15 +33,20 @@ pnpm vigil claim
 
 ## Receipts: `pnpm receipts`
 
-| Command                   | What it does                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `receipts status`         | Deployer account, its post-quantum key, EVM window and contract                       |
-| `receipts setup [qor]`    | Funds the deployer (default 20 QOR), registers its ML-DSA-87 key, opens an EVM window |
-| `receipts deploy`         | Deploys `VigilReceipts` (needs `forge build` output)                                  |
-| `receipts check <batch>`  | Verifies a batch's anchor through the contract, read-only                             |
-| `receipts record <batch>` | Verifies and records a batch's anchor                                                 |
-| `receipts sync`           | Records every final batch the watchtower judged valid                                 |
-| `receipts watch`          | Runs `sync` every `RECEIPTS_INTERVAL_MS` until stopped                                |
+| Command                              | What it does                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| `receipts status`                    | Deployer account, its post-quantum key, EVM window and contract                       |
+| `receipts setup [qor]`               | Funds the deployer (default 20 QOR), registers its ML-DSA-87 key, opens an EVM window |
+| `receipts deploy`                    | Deploys `VigilReceipts` (needs `forge build` output)                                  |
+| `receipts check <batch>`             | Verifies a batch's anchor through the contract, read-only                             |
+| `receipts record <batch>`            | Verifies and records a batch's anchor                                                 |
+| `receipts attest <batch>`            | Signs and records this watchtower's attestation of a batch                            |
+| `receipts sync`                      | Records every final batch the watchtower judged valid                                 |
+| `receipts recover`                   | Restores missing receipt hashes from the contract's events                            |
+| `receipts watch`                     | Runs `sync` every `RECEIPTS_INTERVAL_MS` until stopped                                |
+| `receipts smart-account link [days]` | Locks record calls to a hot key through a smart account (default 14 days)             |
+| `receipts smart-account status`      | The smart account, its rule and the hot key                                           |
+| `receipts smart-account revoke`      | Disables the hot key at once                                                          |
 
 ## Services
 
@@ -70,14 +75,15 @@ ROLLUP_ID=vigil-1 pnpm watchtower --once
 
 ## Checks anyone can run (no key)
 
-| Command                                    | What it does                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `pnpm verify:proof`                        | Every Proof transaction (`qore pq status`) and every receipt (`qore read-contract`); see JUDGES  |
-| `pnpm metrics [--readme]`                  | Headline numbers recomputed from the chain; `--readme` rewrites the table in README.md           |
-| `pnpm redteam`                             | Ten attacks on live data, each refused by a named check with a control; see REDTEAM              |
-| `pnpm cbom`                                | QoreScan inventory of the contracts, the chain and its endpoints into `docs/cbom.json`; see CBOM |
-| `pnpm mcp`                                 | The MCP server over stdio; see MCP                                                               |
-| `ROLLUP_ID=vigil-1 pnpm watchtower --once` | Re-executes and judges every batch                                                               |
+| Command                                      | What it does                                                                                                    |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify:proof`                          | Every Proof transaction (`qore pq status`) and every receipt (`qore read-contract`); see JUDGES                 |
+| `pnpm receipt:verify [--batch <n>] [--save]` | Builds and verifies a settlement receipt with the RDK in chain mode (six checks); latest final batch by default |
+| `pnpm metrics [--readme]`                    | Headline numbers recomputed from the chain; `--readme` rewrites the table in README.md                          |
+| `pnpm redteam`                               | Ten attacks on live data, each refused by a named check with a control; see REDTEAM                             |
+| `pnpm cbom`                                  | QoreScan inventory of the contracts, the chain and its endpoints into `docs/cbom.json`; see CBOM                |
+| `pnpm mcp`                                   | The MCP server over stdio; see MCP                                                                              |
+| `ROLLUP_ID=vigil-1 pnpm watchtower --once`   | Re-executes and judges every batch                                                                              |
 
 ## With the operator's keys (`.env`)
 

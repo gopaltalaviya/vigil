@@ -79,6 +79,9 @@ export function proofView({ el, pill, overview, verifyPanel, copyable }) {
       const rejected = data.rollup.batches.filter(
         (b) => b.verdict === "invalid" && b.status === "rejected",
       ).length;
+      const judged = s.valid + s.invalid;
+      // "No honest batch was flagged" holds only if the chain rejected every batch judged invalid.
+      const noFalseFlag = s.invalid === rejected;
 
       const cases = [
         {
@@ -112,7 +115,8 @@ export function proofView({ el, pill, overview, verifyPanel, copyable }) {
         },
         {
           tone: "primary",
-          status: ["good", "Checked independently"],
+          status:
+            s.pqChecked > 0 ? ["good", "Checked independently"] : ["plain", "Not checked yet"],
           title: "Every batch transaction is checked for a real post-quantum signature",
           live: true,
           story:
@@ -194,12 +198,15 @@ export function proofView({ el, pill, overview, verifyPanel, copyable }) {
         },
         {
           tone: "violet",
-          status: ["good", "Every batch checked"],
+          status: judged === s.batches ? ["good", "Every batch checked"] : ["wait", "Checking"],
           live: true,
-          title: `${s.batches} batches submitted, every one re-executed`,
+          title:
+            judged === s.batches
+              ? `${s.batches} batches submitted, every one re-executed`
+              : `${judged} of ${s.batches} submitted batches re-executed so far`,
           story:
             "Every final batch of vigil-1 but one (batch 28, whose state root no anchor on chain commits) is anchored with an ML-DSA-87 post-quantum signature; pnpm receipt:verify verifies one end to end with the RDK. The watchtower re-executes every one from its own verified copy of the inbox and compares the results.",
-          outcome: `${s.valid} judged valid and ${s.invalid} judged invalid; ${rejected} of the invalid ones ${rejected === 1 ? "was" : "were"} rejected by the chain after a challenge. ${s.finalized} batches are final. No honest batch was ever flagged.`,
+          outcome: `${s.valid} judged valid and ${s.invalid} judged invalid; ${rejected} of the invalid ones ${rejected === 1 ? "was" : "were"} rejected by the chain after a challenge. ${s.finalized} batches are final.${noFalseFlag ? " No honest batch was ever flagged." : ""}`,
           txs: [
             tx(
               "Batch 0, ML-DSA-87 anchored",
@@ -213,7 +220,7 @@ export function proofView({ el, pill, overview, verifyPanel, copyable }) {
           live: true,
           title: `${s.receiptsRecorded} settlements verified and recorded by a contract`,
           story:
-            "VigilReceipts checks each final batch's ML-DSA-87 signature on chain, against the signer's key in QoreChain's registry, so any contract can rely on the settlement.",
+            "VigilReceipts checks each anchored final batch's ML-DSA-87 signature on chain, against the signer's key in QoreChain's registry, so any contract can rely on the settlement.",
           outcome:
             "Any contract can ask whether a rollup batch truly settled. So can your browser: the button below asks the contract directly, for the latest recorded batch.",
           extra: latestCall
@@ -281,7 +288,7 @@ export function proofView({ el, pill, overview, verifyPanel, copyable }) {
           status: ["good", "Money out"],
           title: "Withdrawals were paid out from the rollup",
           story:
-            "Money withdrawn on the rollup was paid back on QoreChain once its batch was final, each payout with a Merkle proof against the batch's withdrawals root. Eight of the nine withdrawals in final batches are paid, 2.85 QOR in all; one of them was another team's exit through vigil-1.",
+            "Money withdrawn on the rollup was paid back on QoreChain once its batch was final, each payout with a Merkle proof against the batch's withdrawals root. As read from the chain by pnpm metrics on 27 November 2026, eight of the nine withdrawals in final batches are paid, 2.85 QOR in all; one of them was another team's exit through vigil-1.",
           outcome:
             "Funds really leave the rollup, and only through a batch that survived its challenge window.",
           txs: [

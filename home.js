@@ -13,6 +13,7 @@ export function homeView({
   ago,
   diagram,
   overview,
+  mirror = false,
 }) {
   const icon = (paths) => {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -39,16 +40,21 @@ export function homeView({
 
   function liveCard(data) {
     const watch = data.services.find((s) => s.service === "watchtower");
+    // A mirror's ages are frozen at its export, so it says what was true then and shows no pulse.
     const onDuty = watch !== undefined && watch.ageSecs <= 180;
     const s = data.rollup.summary;
     const latest = data.rollup.batches.slice(0, 4);
-    return el("aside", { className: "live-card", "aria-label": "Live from the testnet" }, [
+    const label = mirror ? "From the testnet, as exported" : "Live from the testnet";
+    return el("aside", { className: "live-card", "aria-label": label }, [
       el("div", { className: "live-head" }, [
         el("div", { className: "live-title" }, [
-          el("span", { className: onDuty ? "pulse" : "dot-off" }),
+          el("span", { className: onDuty && !mirror ? "pulse" : "dot-off" }),
           el("strong", { text: "Watchtower" }),
         ]),
-        pill(onDuty ? "good" : "wait", onDuty ? "On duty" : "Silent"),
+        pill(
+          onDuty ? "good" : "wait",
+          `${onDuty ? "On duty" : "Silent"}${mirror ? " at export" : ""}`,
+        ),
       ]),
       el(
         "ul",
@@ -86,7 +92,7 @@ export function homeView({
   }
 
   const pillars = [
-    ["sign", "Signed", "Every batch carries an ML-DSA-87 post-quantum signature."],
+    ["sign", "Signed", "Every batch transaction carries an ML-DSA-87 post-quantum signature."],
     ["check", "Re-checked", "A watchtower re-executes every batch and challenges a wrong one."],
     ["settle", "Settled on chain", "Final batches are verified and recorded by a contract."],
   ];
@@ -201,10 +207,13 @@ export function homeView({
     render(data) {
       const hero = el("section", { className: "home-hero hero" }, [
         el("div", { className: "home-pitch" }, [
-          el("span", { className: "eyebrow" }, [
-            el("span", { className: "pulse" }),
-            "Live on the QoreChain testnet",
-          ]),
+          el(
+            "span",
+            { className: "eyebrow" },
+            mirror
+              ? ["Exported from the QoreChain testnet"]
+              : [el("span", { className: "pulse" }), "Live on the QoreChain testnet"],
+          ),
           el("h1", {}, [
             document.createTextNode("The rollup that "),
             el("em", { text: "never looks away." }),

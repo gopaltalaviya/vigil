@@ -13,25 +13,65 @@ Everything the overview, batches, base-chain and alert pages show.
 
 ```json
 {
-  "generatedAt": 1794905536,
-  "services": [{ "service": "watchtower", "lastSeen": 1794905530, "ageSecs": 6 }],
+  "generatedAt": 1796027838,
+  "services": [{ "service": "batcher", "lastSeen": 1796027818, "ageSecs": 20 }],
   "rollup": {
     "id": "vigil-1",
     "challengeWindowSecs": 3600,
     "chainId": "qorechain-diana",
     "receiptsContract": "0xced683ad4319a34873e2c1aa90d18e2fcf1af1d1",
-    "inboxEntriesArchived": 14,
-    "summary": { "batches": 8, "valid": 8, "invalid": 0, "finalized": 3, "receiptsRecorded": 3 },
+    "inboxEntriesArchived": 52,
+    "summary": {
+      "batches": 41,
+      "valid": 37,
+      "invalid": 4,
+      "finalized": 37,
+      "receiptsRecorded": 36,
+      "pqVerified": 41,
+      "pqChecked": 41,
+      "anchorsVerified": 36
+    },
     "batches": [
       {
-        "index": 7,
-        "status": "submitted",
-        "stateRoot": "05658cbd…",
-        "entries": { "from": 14, "to": 14 },
-        "submittedTime": 1794905100,
+        "index": 36,
+        "status": "finalized",
+        "stateRoot": "29a7ab7a…",
+        "entries": { "from": 52, "to": 52 },
+        "submittedTime": 1795752925,
         "verdict": "valid",
         "reasons": [],
-        "receipt": null
+        "receipt": {
+          "txHash": "47C39CA4…",
+          "contract": "0xced683ad4319a34873e2c1aa90d18e2fcf1af1d1",
+          "anchorCall": {
+            "signer": "0x7f806b5b…",
+            "layerId": "vigil-1",
+            "layerHeight": "36",
+            "…": "…"
+          }
+        },
+        "pq": { "tx": "verified", "txHash": "380950D9…", "anchor": "valid" }
+      },
+      {
+        "index": 29,
+        "status": "rejected",
+        "stateRoot": "eb384b84…",
+        "entries": { "from": 42, "to": 45 },
+        "submittedTime": 1795039302,
+        "verdict": "invalid",
+        "reasons": ["withdrawals_root"],
+        "pq": { "tx": "verified", "txHash": "3DB238B4…", "anchor": null },
+        "rejection": {
+          "txHash": "A4D6ADC6…",
+          "height": 10339582,
+          "time": 1795039316,
+          "submitter": "qor1hc3dg5…",
+          "challenger": "qor1v5npus…",
+          "slashedUqor": "1000000000",
+          "rewardUqor": "500000000",
+          "burnedUqor": "500000000",
+          "seenLive": false
+        }
       }
     ]
   },
@@ -40,14 +80,21 @@ Everything the overview, batches, base-chain and alert pages show.
     {
       "network": "testnet",
       "tip": {
-        "height": 10247285,
-        "tipTime": 1794905530,
-        "measuredBlockTimeSecs": 1.427,
-        "halted": false
+        "halted": false,
+        "height": 11018657,
+        "measuredBlockTimeSecs": 1.464,
+        "tipTime": 1796027781
       },
       "tipAvailable": true,
-      "checkedAt": 1794905531,
-      "sources": []
+      "checkedAt": 1796027784,
+      "sources": [
+        {
+          "source": "upgrade-plan",
+          "available": true,
+          "checkedAt": 1796027784,
+          "changedAt": 1795436087
+        }
+      ]
     }
   ],
   "chainEvents": []
@@ -55,7 +102,10 @@ Everything the overview, batches, base-chain and alert pages show.
 ```
 
 `verdict` is `valid`, `invalid`, `undecidable` or `pending`. `status` is QoreChain's: `submitted`,
-`challenged`, `finalized` or `rejected`. Batches are newest first.
+`challenged`, `finalized` or `rejected`. Batches are newest first. Hashes, roots and lists are shortened
+here. A batch without a recorded receipt has no `receipt` key; `pq` appears once the batch
+transaction has been checked; `rejection` appears on a batch the chain rejected after an upheld
+fraud proof.
 
 ### `GET /api/batches/{index}`
 
@@ -98,6 +148,33 @@ refused with `400` and the kit's error code (`BAD_CHECKSUM`, `WHITESPACE`, `WRON
 
 A withdrawal with an invalid signature is listed but is never paid. Whether a valid one has been
 paid yet is shown in the operator's wallet.
+
+### `GET /api/rollups`
+
+The watchtower's read-only audits of every other rollup on the testnet, as last stored.
+
+```json
+{
+  "ownRollup": "vigil-1",
+  "audits": [
+    {
+      "rollupId": "augury-oracle",
+      "status": "clean",
+      "reason": "",
+      "vm": "qledger-v1",
+      "settlement": "optimistic",
+      "chainStatus": "active",
+      "batches": 0,
+      "matched": 0,
+      "findings": [],
+      "checkedAt": 1796027580
+    }
+  ]
+}
+```
+
+`status` is `clean`, `mismatch`, `not_judgeable` or `error`, and `reason` says why. Audits are sorted by
+rollup id.
 
 ### `GET /api/entries`
 

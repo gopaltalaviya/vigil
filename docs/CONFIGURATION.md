@@ -38,27 +38,31 @@ never its value.
 
 ## Services
 
-| Variable                   | Default                                | Meaning                                                                                       |
-| -------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `WATCHTOWER_INTERVAL_MS`   | `15000`                                | Time between watchtower rounds                                                                |
-| `WATCHTOWER_HEALTH_PORT`   | `8081`                                 | Watchtower health check                                                                       |
-| `WATCHTOWER_CHALLENGE`     | `off`                                  | `off` alerts only; `dry-run` also builds and checks the fraud proof; `on` sends the challenge |
-| `BATCHER_INTERVAL_MS`      | `20000`                                | Time between batcher rounds                                                                   |
-| `BATCHER_HEALTH_PORT`      | `8082`                                 | Batcher health check                                                                          |
-| `MONITOR_INTERVAL_MS`      | `60000`                                | Time between base-chain checks                                                                |
-| `RECEIPTS_INTERVAL_MS`     | `120000`                               | Time between receipt syncs                                                                    |
-| `API_PORT`                 | `8080`                                 | Public server port                                                                            |
-| `CONSOLE_PORT`             | `8090`                                 | Console port                                                                                  |
-| `CONSOLE_HOST`             | `127.0.0.1`                            | Console listen address                                                                        |
-| `CONSOLE_DOMAIN`           | `127.0.0.1:<CONSOLE_PORT>`             | Host the browser uses for the console; part of every sign-in message                          |
-| `CONSOLE_SIWQ_ADDRESSES`   | unset                                  | Further `qor1` accounts allowed to sign in with QoreChain, comma separated                    |
-| `CONSOLE_SECURE_COOKIE`    | unset                                  | `1` to mark the session cookie Secure (when served over HTTPS)                                |
-| `TRUST_PROXY`              | `0`                                    | `1` when a reverse proxy on the same host fronts the server                                   |
-| `LOG_LEVEL`                | `info`                                 | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                                          |
-| `HTTP_TIMEOUT_MS`          | `15000`                                | Timeout of each request to QoreChain                                                          |
-| `HTTP_MAX_RETRIES`         | `4`                                    | Retries of a failed request                                                                   |
-| `HTTP_REQUESTS_PER_MINUTE` | `300`                                  | Rate limit towards QoreChain endpoints                                                        |
-| `WEB_APP_DIR`, `DOCS_DIR`  | the repository's `apps/web` and `docs` | Where the server finds the web app and these docs                                             |
+| Variable                       | Default                                | Meaning                                                                                                                                           |
+| ------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WATCHTOWER_INTERVAL_MS`       | `15000`                                | Time between watchtower rounds                                                                                                                    |
+| `WATCHTOWER_HEALTH_PORT`       | `8081`                                 | Watchtower health check                                                                                                                           |
+| `WATCHTOWER_CHALLENGE`         | `off`                                  | `off` alerts only; `dry-run` also builds and checks the fraud proof; `on` sends the challenge                                                     |
+| `WATCHTOWER_AUDIT_INTERVAL_MS` | `1800000`                              | Time between read-only audits of other teams' rollups (at least `60000`)                                                                          |
+| `BATCHER_INTERVAL_MS`          | `20000`                                | Time between batcher rounds                                                                                                                       |
+| `BATCHER_HEALTH_PORT`          | `8082`                                 | Batcher health check                                                                                                                              |
+| `MONITOR_INTERVAL_MS`          | `60000`                                | Time between base-chain checks                                                                                                                    |
+| `RECEIPTS_INTERVAL_MS`         | `120000`                               | Time between receipt syncs                                                                                                                        |
+| `VIGIL_RECEIPTS_MODE`          | `auto`                                 | How receipts are recorded: `auto` uses the smart account when its hot key is ready, else a scoped EVM window; `smart` or `window` forces one lane |
+| `API_PORT`                     | `8080`                                 | Public server port                                                                                                                                |
+| `CONSOLE_PORT`                 | `8090`                                 | Console port                                                                                                                                      |
+| `CONSOLE_HOST`                 | `127.0.0.1`                            | Console listen address                                                                                                                            |
+| `CONSOLE_DOMAIN`               | `127.0.0.1:<CONSOLE_PORT>`             | Host the browser uses for the console; part of every sign-in message                                                                              |
+| `CONSOLE_SIWQ_ADDRESSES`       | unset                                  | Further `qor1` accounts allowed to sign in with QoreChain, comma separated                                                                        |
+| `CONSOLE_SECURE_COOKIE`        | unset                                  | `1` to mark the session cookie Secure (when served over HTTPS)                                                                                    |
+| `TRUST_PROXY`                  | `0`                                    | `1` when a reverse proxy on the same host fronts the server                                                                                       |
+| `LOG_LEVEL`                    | `info`                                 | `fatal`, `error`, `warn`, `info`, `debug` or `trace`                                                                                              |
+| `HTTP_TIMEOUT_MS`              | `15000`                                | Timeout of each request to QoreChain                                                                                                              |
+| `HTTP_MAX_RETRIES`             | `4`                                    | Retries of a failed request                                                                                                                       |
+| `HTTP_REQUESTS_PER_MINUTE`     | `300`                                  | Rate limit towards QoreChain endpoints                                                                                                            |
+| `WEB_APP_DIR`, `DOCS_DIR`      | the repository's `apps/web` and `docs` | Where the server finds the web app and these docs                                                                                                 |
+| `VIGIL_API_URL`                | `http://127.0.0.1:8080`                | The API the MCP server reads                                                                                                                      |
+| `VIGIL_DOMAIN`                 | `localhost`                            | Public DNS name Caddy serves the site on, with `--profile public`                                                                                 |
 
 ## Docker
 
