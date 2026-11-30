@@ -26,7 +26,7 @@ import {
   type FraudRecord,
 } from "@vigil/core";
 import { describeEntry } from "@vigil/api";
-import { ReceiptsContract, buildAnchorCall } from "@vigil/receipts";
+import { ReceiptsContract, anchorReceiptStatus, buildAnchorCall } from "@vigil/receipts";
 
 const ROLLUP_ID = "vigil-1";
 const RECEIPTS: Hex = "0xced683ad4319a34873e2c1aa90d18e2fcf1af1d1";
@@ -75,14 +75,12 @@ for (const entry of store.inboxRange(ROLLUP_ID, 0, synced.head)) {
 
 const finals = batches.filter((b) => b.status === "finalized");
 const anchors = await Promise.all(
-  finals.map(async (batch) => {
-    try {
-      const call = await buildAnchorCall(chain.rdk, config.chainId, ROLLUP_ID, batch.batchIndex);
-      return (await contract.isAnchorRecorded(RECEIPTS, call)) ? "recorded" : "not recorded";
-    } catch {
-      return "no anchor";
-    }
-  }),
+  finals.map((batch) =>
+    anchorReceiptStatus(
+      () => buildAnchorCall(chain.rdk, config.chainId, ROLLUP_ID, batch.batchIndex),
+      (call) => contract.isAnchorRecorded(RECEIPTS, call),
+    ),
+  ),
 );
 
 const byVigil = fraud.filter((f) => f.challenger === rollup.creator);

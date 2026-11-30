@@ -2,7 +2,13 @@ import { readFileSync } from "node:fs";
 import { hexToBech32, type RdkClient } from "@qorechain/rdk";
 import { describe, expect, it } from "vitest";
 import { IntegrityError, fromHex } from "@vigil/core";
-import { buildAnchorCall, verifyAnchorSignature, vigilReceiptsAbi } from "../src/index.js";
+import {
+  MissingAnchorError,
+  anchorReceiptStatus,
+  buildAnchorCall,
+  verifyAnchorSignature,
+  vigilReceiptsAbi,
+} from "../src/index.js";
 
 /** The anchor of a real batch, recorded from the testnet by `pnpm live:probe`. */
 const live = JSON.parse(
@@ -124,5 +130,49 @@ describe("generated ABI", () => {
     ]) {
       expect(names).toContain(expected);
     }
+  });
+});
+
+describe("anchorReceiptStatus", () => {
+  const build = () =>
+    buildAnchorCall(fakeRdk(), live.receipt.chainId, live.rollupId, live.receipt.layerHeight);
+
+  it("reports a recorded and an unrecorded anchor", async () => {
+    await expect(anchorReceiptStatus(build, () => Promise.resolve(true))).resolves.toBe("recorded");
+    await expect(anchorReceiptStatus(build, () => Promise.resolve(false))).resolves.toBe(
+      "not recorded",
+    );
+  });
+
+  it("reports a batch the chain has no anchor for", async () => {
+    const missing = () =>
+      buildAnchorCall(fakeRdk({ anchors: [] }), live.receipt.chainId, live.rollupId, 0);
+    await expect(missing()).rejects.toBeInstanceOf(MissingAnchorError);
+    await expect(anchorReceiptStatus(missing, () => Promise.resolve(true))).resolves.toBe(
+      "no anchor",
+    );
+  });
+
+  it("rethrows a node error instead of calling it a missing anchor", async () => {
+    const down = () => Promise.reject(new Error("fetch failed"));
+    await expect(anchorReceiptStatus(down, () => Promise.resolve(true))).rejects.toThrow(
+      "fetch failed",
+    );
+    await expect(
+      anchorReceiptStatus(build, () => Promise.reject(new Error("rpc timeout"))),
+    ).rejects.toThrow("rpc timeout");
+  });
+
+  it("rethrows a root mismatch instead of calling it a missing anchor", async () => {
+    const mismatch = () =>
+      buildAnchorCall(
+        fakeRdk({ batchRoot: "ab".repeat(32) }),
+        live.receipt.chainId,
+        live.rollupId,
+        live.receipt.layerHeight,
+      );
+    await expect(anchorReceiptStatus(mismatch, () => Promise.resolve(true))).rejects.toThrow(
+      /state root differs/,
+    );
   });
 });

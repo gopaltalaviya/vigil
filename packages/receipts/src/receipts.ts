@@ -37,6 +37,31 @@ export function verifyAnchorSignature(publicKey: Uint8Array, call: AnchorCall): 
 
 const hex = (value: string): Hex => `0x${normalizeHex(value)}`;
 
+/** A final batch has no settlement anchor on the base chain (yet, or ever). */
+export class MissingAnchorError extends IntegrityError {}
+
+/** Where a final batch's anchor stands in VigilReceipts. */
+export type AnchorReceiptStatus = "recorded" | "not recorded" | "no anchor";
+
+/**
+ * Classifies one final batch. Only a missing anchor counts as "no anchor"; any
+ * other failure, such as an unreachable node or a mismatched root, is rethrown
+ * so it is never reported as a fact about the batch.
+ */
+export async function anchorReceiptStatus(
+  build: () => Promise<AnchorCall>,
+  isRecorded: (call: AnchorCall) => Promise<boolean>,
+): Promise<AnchorReceiptStatus> {
+  let call: AnchorCall;
+  try {
+    call = await build();
+  } catch (error) {
+    if (error instanceof MissingAnchorError) return "no anchor";
+    throw error;
+  }
+  return (await isRecorded(call)) ? "recorded" : "not recorded";
+}
+
 /**
  * Reads a batch's settlement anchor from the base chain and shapes it for the
  * contract. The anchor must exist, belong to this batch and carry a signature.
@@ -54,7 +79,7 @@ export async function buildAnchorCall(
   const anchors = await rdk.rest.getAnchors(rollup.layerId);
   const anchor = anchors.find((candidate) => candidate.layerHeight === batchIndex);
   if (anchor === undefined) {
-    throw new IntegrityError("the batch has no settlement anchor on the base chain", {
+    throw new MissingAnchorError("the batch has no settlement anchor on the base chain", {
       rollupId,
       batchIndex,
     });
