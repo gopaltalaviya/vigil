@@ -310,6 +310,9 @@ const ENTRY_KINDS = {
 };
 
 function entryFeed(entries) {
+  // null: the entries could not be fetched, which is not the same as an empty inbox.
+  if (entries === null)
+    return el("p", { className: "empty", text: "Could not load the inbox entries." });
   if (entries.length === 0)
     return el("p", { className: "empty", text: "Nothing has been posted yet." });
   return el(
@@ -397,10 +400,12 @@ function networkCard(network) {
       ? pill("plain", "No data")
       : tip.halted
         ? pill("bad", "Halted")
-        : el("span", { className: "pill good live" }, [
-            el("span", { className: "pulse" }),
-            "Producing blocks",
-          ]);
+        : MIRROR !== null
+          ? pill("good", "Producing blocks at export")
+          : el("span", { className: "pill good live" }, [
+              el("span", { className: "pulse" }),
+              "Producing blocks",
+            ]);
   const measured = tip?.measuredBlockTimeSecs ?? null;
   const documented = DOCUMENTED_BLOCK_TIME[network.network];
   const facts = [
@@ -461,7 +466,7 @@ const views = {
   overview: {
     title: "Dashboard",
     async load() {
-      const entries = await api("/api/entries").catch(() => ({ entries: [] }));
+      const entries = await api("/api/entries").catch(() => ({ entries: null }));
       return { ...state.overview, entries: entries.entries };
     },
     render(data) {
@@ -486,10 +491,16 @@ const views = {
       ).length;
       return el("div", { className: "stack" }, [
         el("div", { className: "page-head" }, [
-          el("span", { className: "eyebrow" }, [
-            el("span", { className: "pulse" }),
-            `Live on QoreChain testnet · rollup ${data.rollup.id}`,
-          ]),
+          el(
+            "span",
+            { className: "eyebrow" },
+            MIRROR === null
+              ? [
+                  el("span", { className: "pulse" }),
+                  `Live on QoreChain testnet · rollup ${data.rollup.id}`,
+                ]
+              : [`Exported from QoreChain testnet · rollup ${data.rollup.id}`],
+          ),
           el("h1", { text: "Dashboard" }),
           el("p", {
             text: "The rollup right now: what users posted, what was batched, what the watchtower re-executed, and what is final.",
@@ -572,7 +583,7 @@ const views = {
           section(
             "Live inbox",
             el("a", { href: "#/accounts", text: "Accounts" }),
-            entryFeed(data.entries.slice(0, 6)),
+            entryFeed(data.entries?.slice(0, 6) ?? null),
           ),
         ]),
         section(
@@ -610,13 +621,16 @@ const views = {
               : data.services.map((service) => {
                   const running = service.ageSecs <= 180;
                   return el("li", { className: running ? "service up" : "service down" }, [
-                    el("span", { className: running ? "pulse" : "dot-off" }),
+                    el("span", { className: running && MIRROR === null ? "pulse" : "dot-off" }),
                     el("span", { className: "title", text: service.service }),
                     el("span", {
                       className: "meta",
-                      text: running
-                        ? `active ${ago(service.lastSeen)}`
-                        : `silent since ${ago(service.lastSeen)}`,
+                      text:
+                        MIRROR !== null
+                          ? `${running ? "active" : "silent"} at export, last round ${ago(service.lastSeen)}`
+                          : running
+                            ? `active ${ago(service.lastSeen)}`
+                            : `silent since ${ago(service.lastSeen)}`,
                     }),
                   ]);
                 }),
@@ -1748,6 +1762,7 @@ views.home = homeView({
   ago,
   diagram,
   overview: () => state.overview,
+  mirror: MIRROR !== null,
 });
 
 function parseRoute() {
@@ -1776,7 +1791,7 @@ async function refreshOverview() {
     const [kind, text] = overallStatus(state.overview);
     setStatus(kind, MIRROR === null ? text : `${text} at export`);
     $("updated").textContent =
-      ` Updated ${new Date(state.overview.generatedAt * 1000).toLocaleTimeString()}.`;
+      ` Updated ${new Date(state.overview.generatedAt * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" })}.`;
     // Re-render only on real changes, so keyboard focus and scroll position are not lost every tick.
     return overviewKey(state.overview) !== before;
   } catch {
@@ -1831,7 +1846,7 @@ async function show(force = false) {
     if (state.overview === null) await refreshOverview();
     const data = await view.load(next.param);
     clearTimeout(placeholder);
-    if (data === null && next.route !== "wallet")
+    if (data === null && next.route !== "wallet" && next.route !== "home")
       throw new Error("No data yet. Is the watchtower running?");
     const scroll = window.scrollY;
     animateNumbers = changed;

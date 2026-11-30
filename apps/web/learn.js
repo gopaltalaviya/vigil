@@ -348,7 +348,7 @@ export function learnView({ el, pill, latestBatch }) {
         [
           "The base chain itself",
           "Problems go unnoticed",
-          "A halt, a slow block time or a silent settings change is noticed only when something breaks. Mainnet runs at 4.78 s per block against a documented 3.1 s, and nothing said so.",
+          "A halt, a slow block time or a silent settings change is noticed only when something breaks. Vigil's monitor measured mainnet at 4.78 s per block over 1,000 blocks against a documented 3.1 s (still so on 30 November 2026), and nothing said so.",
           "Watched every minute",
           "The monitor measures block production and block time, compares them with the documentation, and records every settings change with what changed.",
         ],
@@ -552,7 +552,7 @@ export function learnView({ el, pill, latestBatch }) {
           [
             "ML-DSA-87",
             "FIPS 204, highest security level",
-            "Signs every batch's settlement anchor and the operator's base-chain transactions (alongside the classical signature). Verified on chain by the pqcVerify precompile.",
+            "Signs each anchored final batch's settlement anchor and every batch transaction the operator sends (alongside the classical signature). Verified on chain by the pqcVerify precompile.",
             "violet",
           ],
           [

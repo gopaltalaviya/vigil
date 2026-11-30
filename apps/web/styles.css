@@ -3035,8 +3035,11 @@ td.wrap {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The label is the checkbox's touch target, so it gets the height a small box lacks. */
 .onchain-actions label {
+  min-height: 32px;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .onchain-actions input[type="checkbox"] {
